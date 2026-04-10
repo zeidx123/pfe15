@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import './ChatPage.css';
@@ -9,6 +10,7 @@ import {
 } from '../utils/chatUnread'
 
 const ChatPage = ({ targetRoleFilter, onUnreadCountChange }) => {
+    const { t } = useTranslation();
     const [interlocutors, setInterlocutors] = useState([]);
     const [selectedPartner, setSelectedPartner] = useState(null);
     const [messages, setMessages] = useState([]);
@@ -204,7 +206,7 @@ const ChatPage = ({ targetRoleFilter, onUnreadCountChange }) => {
 
     // ─── Rendu ────────────────────────────────────────────────────────────────
 
-    if (loading) return <div className="chat-loading">Chargement de la messagerie...</div>;
+    if (loading) return <div className="chat-loading">{t('chat.loading')}</div>;
 
     const unreadStats = getUnreadStatsByPartner(allMessages, userId, targetRoleFilter || []);
 
@@ -212,14 +214,14 @@ const ChatPage = ({ targetRoleFilter, onUnreadCountChange }) => {
         <div className="chat-container">
             <div className="chat-sidebar">
                 <div className="sidebar-header">
-                    <h3>Conversations</h3>
+                    <h3>{t('chat.conversations')}</h3>
                     <span className={`ws-status ${connected ? 'ws-connected' : 'ws-disconnected'}`}
-                        title={connected ? 'Connecté en temps réel' : 'Mode hors ligne'}>
+                        title={connected ? t('chat.online') : t('chat.offline')}>
                         {connected ? '🟢' : '🔴'}
                     </span>
                 </div>
                 <div className="interlocutors-list">
-                    {interlocutors.length === 0 && <p className="no-contacts">Aucun contact disponible</p>}
+                    {interlocutors.length === 0 && <p className="no-contacts">{t('chat.noContacts')}</p>}
                     {interlocutors.map(partner => (
                         <div
                             key={partner.id}
@@ -234,7 +236,9 @@ const ChatPage = ({ targetRoleFilter, onUnreadCountChange }) => {
                                         <span className="message-pill-badge">{unreadStats[partner.id] > 9 ? '9+' : unreadStats[partner.id]}</span>
                                     )}
                                 </span>
-                                <span className="partner-role">{partner.role}</span>
+                                <span className="partner-role">
+                                    {partner.role ? t(`common.${partner.role.toLowerCase()}`) : ''}
+                                </span>
                             </div>
                         </div>
                     ))}
@@ -248,7 +252,7 @@ const ChatPage = ({ targetRoleFilter, onUnreadCountChange }) => {
                             <div className="avatar">{selectedPartner.name.charAt(0)}</div>
                             <div className="header-info">
                                 <h4>{selectedPartner.name}</h4>
-                                <span>{selectedPartner.role}</span>
+                                <span>{selectedPartner.role ? t(`common.${selectedPartner.role.toLowerCase()}`) : ''}</span>
                             </div>
                         </div>
                         <div className="messages-display">
@@ -267,7 +271,7 @@ const ChatPage = ({ targetRoleFilter, onUnreadCountChange }) => {
                         <form className="chat-input-area" onSubmit={handleSendMessage}>
                             <input
                                 type="text"
-                                placeholder="Écrivez votre message..."
+                                placeholder={t('chat.placeholder')}
                                 value={newMessage}
                                 onChange={(e) => setNewMessage(e.target.value)}
                             />
@@ -282,8 +286,8 @@ const ChatPage = ({ targetRoleFilter, onUnreadCountChange }) => {
                     <div className="no-selection">
                         <div className="no-selection-content">
                             <i className="chat-icon">💬</i>
-                            <h3>Bienvenue dans votre messagerie</h3>
-                            <p>Sélectionnez un contact pour commencer à discuter.</p>
+                            <h3>{t('chat.welcome')}</h3>
+                            <p>{t('chat.selectContact')}</p>
                         </div>
                     </div>
                 )}

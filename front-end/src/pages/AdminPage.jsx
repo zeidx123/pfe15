@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import ChatPage from './ChatPage'
 import { Client } from '@stomp/stompjs'
 import SockJS from 'sockjs-client'
@@ -153,7 +154,8 @@ const getAvatarColor = (seed) => {
   return colors[Math.abs(hash) % colors.length]
 }
 
-export default function AdminPage() {
+export default function AdminPage({ theme, toggleTheme }) {
+  const { t } = useTranslation()
   const [activeAdminSection, setActiveAdminSection] = useState('dashboard')
   const [documents, setDocuments] = useState([])
   const [documentForm, setDocumentForm] = useState(emptyDocumentForm)
@@ -874,13 +876,13 @@ export default function AdminPage() {
   const dashboardUsers = utilisateurs.slice(0, 4)
 
   const adminSections = [
-    { key: 'dashboard', label: 'Tableau de bord' },
-    { key: 'contrats', label: 'Consulter les contrats' },
-    { key: 'utilisateurs', label: 'Consulter les utilisateurs' },
-    { key: 'publications', label: 'Gestion des publications' },
-    { key: 'agences', label: 'Gestion des agences' },
-    { key: 'documents', label: 'Gestion des documents' },
-    { key: 'messages', label: 'Messages agence' }
+    { key: 'dashboard', label: t('admin.sidebar.dashboard') },
+    { key: 'contrats', label: t('admin.sidebar.contracts') },
+    { key: 'utilisateurs', label: t('admin.sidebar.users') },
+    { key: 'publications', label: t('admin.sidebar.publications') },
+    { key: 'agences', label: t('admin.sidebar.agencies') },
+    { key: 'documents', label: t('admin.sidebar.documents') },
+    { key: 'messages', label: t('admin.sidebar.messages') }
   ]
 
   const getSectionIcon = (sectionKey) => {
@@ -977,7 +979,7 @@ export default function AdminPage() {
                 setIsConsultationOpen(false)
               }}
             >
-              <span>Gestion</span>
+              <span>{t('admin.sidebar.management')}</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
@@ -1014,7 +1016,7 @@ export default function AdminPage() {
                 setIsGestionOpen(false)
               }}
             >
-              <span>Consultations</span>
+              <span>{t('admin.sidebar.consultations')}</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
@@ -1022,8 +1024,8 @@ export default function AdminPage() {
 
             <div className={`admin-side-dropdown-list ${isConsultationOpen ? 'is-open' : ''}`}>
               {[
-                { key: 'contrats', label: 'Contrats' },
-                { key: 'utilisateurs', label: 'Utilisateurs' }
+                { key: 'contrats', label: t('admin.sidebar.contracts') },
+                { key: 'utilisateurs', label: t('admin.sidebar.users') }
               ].map(item => (
                 <button
                   key={item.key}
@@ -1102,6 +1104,44 @@ export default function AdminPage() {
           </div>
 
           <div className="admin-header-right">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              aria-label="Toggle theme"
+              style={{
+                background: 'none',
+                border: '1px solid var(--border)',
+                borderRadius: '8px',
+                padding: '6px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                color: 'var(--text-primary)',
+                transition: 'all 0.2s',
+                marginRight: '1rem'
+              }}
+            >
+              {theme === 'light' ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '20px', height: '20px' }}>
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '20px', height: '20px' }}>
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="3" y2="12" />
+                  <line x1="21" y1="12" x2="23" y2="12" />
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                  <line x1="18.36" y1="4.22" x2="19.78" y2="5.64" />
+                </svg>
+              )}
+            </button>
             <button type="button" className="admin-avatar-btn">
               <span className="admin-avatar-badge">AD</span>
             </button>
@@ -1185,66 +1225,66 @@ export default function AdminPage() {
 
         <div className="admin-content">
           <div className="admin-alerts-container">
-            {isLoading ? <p className="admin-alert admin-alert-info">Chargement...</p> : null}
+            {isLoading ? <p className="admin-alert admin-alert-info">{t('common.loading')}</p> : null}
             {error ? <p className="admin-alert admin-alert-error">{error}</p> : null}
             {success ? <p className="admin-alert admin-alert-success">{success}</p> : null}
           </div>
 
           {activeAdminSection === 'dashboard' ? (
             <section className="admin-dashboard-shell">
-              <h2 className="admin-dashboard-title">Vue d'ensemble</h2>
+              <h2 className="admin-dashboard-title">{t('admin.dashboard.overview')}</h2>
 
               <div className="admin-kpi-grid">
                 <article className="admin-kpi-card is-blue">
                   <h4>{utilisateurs.length}</h4>
-                  <p>Utilisateurs</p>
-                  <small>Total enregistrés</small>
+                  <p>{t('admin.dashboard.users')}</p>
+                  <small>{t('admin.dashboard.usersTotal')}</small>
                 </article>
                 <article className="admin-kpi-card is-cyan">
                   <h4>{contratsGeresCount}</h4>
-                  <p>Contrats gérés</p>
-                  <small>Toutes périodes</small>
+                  <p>{t('admin.dashboard.contracts')}</p>
+                  <small>{t('admin.dashboard.allPeriods')}</small>
                 </article>
                 <article className="admin-kpi-card is-red">
                   <h4>{nonVerifiedUsersCount}</h4>
-                  <p>Comptes à vérifier</p>
-                  <small>Nécessitent une attention</small>
+                  <p>{t('admin.dashboard.toVerify')}</p>
+                  <small>{t('admin.dashboard.needAttention')}</small>
                 </article>
                 <article className="admin-kpi-card is-violet">
                   <h4>{messagesRecusCount}</h4>
-                  <p>Messages reçus</p>
-                  <small>Depuis le formulaire contact</small>
+                  <p>{t('admin.dashboard.messages')}</p>
+                  <small>{t('admin.dashboard.fromContact')}</small>
                 </article>
               </div>
 
               <div className="admin-dashboard-panels">
                 <article className="admin-overview-panel">
                   <header className="admin-overview-head">
-                    <h3>Derniers contrats</h3>
+                    <h3>{t('admin.dashboard.lastContracts')}</h3>
                   </header>
 
                   <div className="admin-overview-list">
                     {dashboardContrats.map((contrat) => (
                       <div key={contrat.id} className="admin-overview-row">
-                        <span className="admin-overview-link">{contrat.numeroContrat || 'Contrat sans numéro'}</span>
+                        <span className="admin-overview-link">{contrat.numeroContrat || t('admin.dashboard.contractNoNum')}</span>
                         <span className="admin-overview-user">{contrat.cin || '-'}</span>
                         <span className={`admin-overview-status ${String(contrat.statut || '').toUpperCase() === 'ACTIF' ? 'is-done' : 'is-pending'}`}>
-                          {String(contrat.statut || '').toUpperCase() === 'ACTIF' ? 'Actif' : 'À traiter'}
+                          {String(contrat.statut || '').toUpperCase() === 'ACTIF' ? t('admin.dashboard.active') : t('admin.dashboard.toProcess')}
                         </span>
                       </div>
                     ))}
-                    {dashboardContrats.length === 0 ? <p className="auth-switch">Aucun contrat récent.</p> : null}
+                    {dashboardContrats.length === 0 ? <p className="auth-switch">{t('admin.dashboard.noRecentContracts')}</p> : null}
                   </div>
 
                   <footer className="admin-overview-foot">
-                    <span>Contrats vérifiés</span>
+                    <span>{t('profile.contracts.status')} {t('admin.dashboard.verified')}</span>
                     <strong>{verifiedContratsCount}/{contratsGeresCount}</strong>
                   </footer>
                 </article>
 
                 <article className="admin-overview-panel">
                   <header className="admin-overview-head">
-                    <h3>Utilisateurs récents</h3>
+                    <h3>{t('admin.dashboard.recentUsers')}</h3>
                   </header>
 
                   <div className="admin-overview-list">
@@ -1260,7 +1300,7 @@ export default function AdminPage() {
                         <span className="admin-overview-role">{getRoleLabel(utilisateur)}</span>
                       </div>
                     ))}
-                    {dashboardUsers.length === 0 ? <p className="auth-switch">Aucun utilisateur récent.</p> : null}
+                    {dashboardUsers.length === 0 ? <p className="auth-switch">{t('admin.dashboard.noRecentUsers')}</p> : null}
                   </div>
 
                   <footer className="admin-overview-metrics">
@@ -1285,12 +1325,12 @@ export default function AdminPage() {
           {activeAdminSection === 'contrats' ? (
             <section className="section admin-block">
               <div className="admin-table-toolbar">
-                <h2>Consulter les contrats</h2>
+                <h2>{t('admin.sidebar.contracts')}</h2>
                 <div className="admin-table-toolbar-right">
                   <input
                     type="text"
                     className="admin-table-search"
-                    placeholder="Rechercher..."
+                    placeholder={t('admin.table.search')}
                     value={contratSearchTerm}
                     onChange={(event) => setContratSearchTerm(event.target.value)}
                   />
@@ -1301,11 +1341,11 @@ export default function AdminPage() {
                 <table className="admin-data-table">
                   <thead>
                     <tr>
-                      <th>NOM AGENCE</th>
-                      <th>CONTRAT</th>
-                      <th>CIN</th>
-                      <th>TYPE</th>
-                      <th>STATUT</th>
+                      <th>{t('admin.fields.agency').toUpperCase()}</th>
+                      <th>{t('admin.fields.number').toUpperCase()}</th>
+                      <th>{t('admin.fields.cin').toUpperCase()}</th>
+                      <th>{t('admin.fields.type').toUpperCase()}</th>
+                      <th>{t('admin.fields.status').toUpperCase()}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1334,7 +1374,7 @@ export default function AdminPage() {
           {activeAdminSection === 'utilisateurs' ? (
             <section className="section admin-block">
               <div className="admin-table-toolbar">
-                <h2>Consulter les utilisateurs</h2>
+                <h2>{t('admin.sidebar.users')}</h2>
                 <div className="admin-table-toolbar-right">
                   <select
                     className="admin-table-search"
@@ -1360,12 +1400,12 @@ export default function AdminPage() {
                 <table className="admin-data-table">
                   <thead>
                     <tr>
-                      <th>UTILISATEUR</th>
-                      <th>CIN</th>
-                      <th>EMAIL</th>
-                      <th>TÉLÉPHONE</th>
-                      <th>ROLE</th>
-                      <th>STATUT</th>
+                      <th>{t('admin.fields.username').toUpperCase()}</th>
+                      <th>{t('admin.fields.cin').toUpperCase()}</th>
+                      <th>{t('admin.fields.email').toUpperCase()}</th>
+                      <th>{t('admin.fields.phone').toUpperCase()}</th>
+                      <th>{t('admin.fields.role').toUpperCase()}</th>
+                      <th>{t('admin.fields.status').toUpperCase()}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1398,8 +1438,8 @@ export default function AdminPage() {
                   </tbody>
                 </table>
 
-                {utilisateurs.length === 0 ? <p className="auth-switch">Aucun utilisateur trouvé.</p> : null}
-                {utilisateurs.length > 0 && filteredUtilisateurs.length === 0 ? <p className="auth-switch">Aucun utilisateur pour ce filtre.</p> : null}
+                {utilisateurs.length === 0 ? <p className="auth-switch">Aucun assuré trouvé.</p> : null}
+                {utilisateurs.length > 0 && filteredUtilisateurs.length === 0 ? <p className="auth-switch">Aucun assuré pour ce filtre.</p> : null}
               </div>
             </section>
           ) : null}
@@ -1413,7 +1453,7 @@ export default function AdminPage() {
           {activeAdminSection === 'publications' ? (
             <section className="section admin-block">
               <div className="admin-table-toolbar">
-                <h2>Gestion des publications</h2>
+                <h2>{t('admin.sidebar.publications')}</h2>
                 <div className="admin-table-toolbar-right">
                   <button
                     type="button"
@@ -1423,12 +1463,12 @@ export default function AdminPage() {
                       setIsPublicationModalOpen(true)
                     }}
                   >
-                    + Ajouter
+                    {t('admin.table.add')}
                   </button>
                   <input
                     type="text"
                     className="admin-table-search"
-                    placeholder="Rechercher..."
+                    placeholder={t('admin.table.search')}
                     value={publicationSearchTerm}
                     onChange={(event) => setPublicationSearchTerm(event.target.value)}
                   />
@@ -1439,11 +1479,11 @@ export default function AdminPage() {
                 <table className="admin-data-table">
                   <thead>
                     <tr>
-                      <th>TITRE</th>
-                      <th>CATÉGORIE</th>
-                      <th>DATE</th>
-                      <th>À LA UNE</th>
-                      <th>ACTIONS</th>
+                      <th>{t('admin.fields.title').toUpperCase()}</th>
+                      <th>{t('admin.fields.category').toUpperCase()}</th>
+                      <th>{t('admin.fields.date').toUpperCase()}</th>
+                      <th>{t('admin.fields.featured').toUpperCase()}</th>
+                      <th>{t('admin.table.actions').toUpperCase()}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1467,14 +1507,14 @@ export default function AdminPage() {
                                 setIsPublicationModalOpen(true)
                               }}
                             >
-                              Modifier
+                              {t('admin.table.edit')}
                             </button>
                             <button
                               type="button"
                               className="admin-action-btn admin-action-delete"
                               onClick={() => setPublicationToDelete(publication)}
                             >
-                              Supprimer
+                              {t('admin.table.delete')}
                             </button>
                           </div>
                         </td>
@@ -1492,7 +1532,7 @@ export default function AdminPage() {
           {activeAdminSection === 'agences' ? (
             <section className="section admin-block">
               <div className="admin-table-toolbar">
-                <h2>Gestion des agences</h2>
+                <h2>{t('admin.sidebar.agencies')}</h2>
                 <div className="admin-table-toolbar-right">
                   <button
                     type="button"
@@ -1502,7 +1542,7 @@ export default function AdminPage() {
                       setIsAgenceModalOpen(true)
                     }}
                   >
-                    + Ajouter
+                    {t('admin.table.add')}
                   </button>
                   <select
                     className="admin-table-search"
@@ -1521,14 +1561,14 @@ export default function AdminPage() {
                 <table className="admin-data-table">
                   <thead>
                     <tr>
-                      <th>NOM AGENCE</th>
-                      <th>VILLE</th>
-                      <th>ADRESSE</th>
-                      <th>TÉLÉPHONE</th>
-                      <th>HORAIRES</th>
-                      <th>AGENT</th>
-                      <th>EMAIL AGENT</th>
-                      <th>ACTIONS</th>
+                      <th>{t('admin.fields.agency').toUpperCase()}</th>
+                      <th>{t('admin.fields.city').toUpperCase()}</th>
+                      <th>{t('admin.fields.address').toUpperCase()}</th>
+                      <th>{t('admin.fields.phone').toUpperCase()}</th>
+                      <th>{t('admin.fields.hours').toUpperCase()}</th>
+                      <th>{t('admin.fields.agent').toUpperCase()}</th>
+                      <th>{t('admin.fields.agentEmail').toUpperCase()}</th>
+                      <th>{t('admin.table.actions').toUpperCase()}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1551,14 +1591,14 @@ export default function AdminPage() {
                                 setIsAgenceModalOpen(true)
                               }}
                             >
-                              Modifier
+                              {t('admin.table.edit')}
                             </button>
                             <button
                               type="button"
                               className="admin-action-btn admin-action-delete"
                               onClick={() => setAgenceToDelete(agence)}
                             >
-                              Supprimer
+                              {t('admin.table.delete')}
                             </button>
                           </div>
                         </td>
@@ -1576,7 +1616,7 @@ export default function AdminPage() {
           {activeAdminSection === 'documents' ? (
             <section className="section admin-block">
               <div className="admin-table-toolbar">
-                <h2>Gestion des documents</h2>
+                <h2>{t('admin.sidebar.documents')}</h2>
                 <div className="admin-table-toolbar-right">
                   <button
                     type="button"
@@ -1586,12 +1626,12 @@ export default function AdminPage() {
                       setIsDocumentModalOpen(true)
                     }}
                   >
-                    + Ajouter
+                    {t('admin.table.add')}
                   </button>
                   <input
                     type="text"
                     className="admin-table-search"
-                    placeholder="Rechercher..."
+                    placeholder={t('admin.table.search')}
                     value={documentSearchTerm}
                     onChange={(event) => setDocumentSearchTerm(event.target.value)}
                   />
@@ -1631,14 +1671,14 @@ export default function AdminPage() {
                                 setIsDocumentModalOpen(true)
                               }}
                             >
-                              Modifier
+                              {t('admin.table.edit')}
                             </button>
                             <button
                               type="button"
                               className="admin-action-btn admin-action-delete"
                               onClick={() => setDocumentToDelete(doc)}
                             >
-                              Supprimer
+                              {t('admin.table.delete')}
                             </button>
                           </div>
                         </td>

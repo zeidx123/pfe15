@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useCallback, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import ChatPage from './ChatPage'
 import { Client } from '@stomp/stompjs'
@@ -23,7 +24,8 @@ const emptyUserForm = {
   cin: '', statutCompte: 'NON_VERIFIE'
 }
 
-export default function AgentPage() {
+export default function AgentPage({ theme, toggleTheme }) {
+  const { t } = useTranslation()
   const agenceId = localStorage.getItem('agentAgenceId')
   const agentName = localStorage.getItem('userDisplayName') || 'Agent'
 
@@ -270,8 +272,8 @@ export default function AgentPage() {
       const payload = { ...userForm, telephone: phoneCheck.value }
       const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       const data = await res.json().catch(() => null)
-      if (!res.ok) throw new Error(data?.message || 'Erreur sauvegarde utilisateur.')
-      setSuccess('Utilisateur modifié.')
+      if (!res.ok) throw new Error(data?.message || 'Erreur sauvegarde assuré.')
+      setSuccess('Assuré modifié.')
       resetUserForm(); await loadUtilisateurs(); return true
     } catch (err) { setError(err.message); return false }
   }
@@ -289,7 +291,7 @@ export default function AgentPage() {
     try {
       const res = await fetch(`/api/agent/utilisateurs/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error('Impossible de supprimer.')
-      setSuccess('Utilisateur supprimé.'); await loadUtilisateurs(); return true
+      setSuccess('Assuré supprimé.'); await loadUtilisateurs(); return true
     } catch (err) { setError(err.message); return false }
   }
 
@@ -307,21 +309,21 @@ export default function AgentPage() {
   // ── Sidebar sections ───────────────────────────────────────────────────────
   const sections = [
     {
-      key: 'agence', label: 'Mon agence', icon: (
+      key: 'agence', label: t('admin.sidebar.myAgency'), icon: (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 20s6-4.9 6-9a6 6 0 1 0-12 0c0 4.1 6 9 6 9z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx="12" cy="11" r="2.1" stroke="currentColor" strokeWidth="1.8" />
         </svg>)
     },
     {
-      key: 'contrats', label: 'Mes contrats', icon: (
+      key: 'contrats', label: t('admin.sidebar.contracts'), icon: (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <rect x="5" y="4" width="14" height="16" rx="2" stroke="currentColor" strokeWidth="1.8" />
           <path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>)
     },
     {
-      key: 'utilisateurs', label: 'Mes clients', icon: (
+      key: 'utilisateurs', label: t('admin.sidebar.myClients'), icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
           <circle cx="9" cy="7" r="4"></circle>
@@ -330,13 +332,13 @@ export default function AgentPage() {
         </svg>)
     },
     {
-      key: 'messages_utilisateurs', label: 'Messagerie Utilisateurs', icon: (
+      key: 'messages_utilisateurs', label: t('admin.sidebar.userMessages'), icon: (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M4 7.8A2.8 2.8 0 0 1 6.8 5h10.4A2.8 2.8 0 0 1 20 7.8v6.4a2.8 2.8 0 0 1-2.8 2.8H11l-3.8 2.8c-.7.5-1.7 0-1.7-.9V17H6.8A2.8 2.8 0 0 1 4 14.2V7.8z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>)
     },
     {
-      key: 'messages_admin', label: 'Messagerie Admin', icon: (
+      key: 'messages_admin', label: t('admin.sidebar.adminMessages'), icon: (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M4 7.8A2.8 2.8 0 0 1 6.8 5h10.4A2.8 2.8 0 0 1 20 7.8v6.4a2.8 2.8 0 0 1-2.8 2.8H11l-3.8 2.8c-.7.5-1.7 0-1.7-.9V17H6.8A2.8 2.8 0 0 1 4 14.2V7.8z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>)
@@ -398,19 +400,19 @@ export default function AgentPage() {
                 </div>
                 <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
                   {[
-                    { label: 'Nom complet', value: agence?.sotadmin },
-                    { label: 'Adresse email', value: agence?.emailSotadmin },
+                    { label: t('admin.fields.agent'), value: agence?.sotadmin },
+                    { label: t('admin.fields.email'), value: agence?.emailSotadmin },
                   ].map(({ label, value }) => (
                     <div key={label} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #2d3748', paddingBottom: '0.8rem' }}>
                       <span style={{ color: '#a0aec0', fontSize: '0.9rem' }}>{label}</span>
                       <span style={{ color: '#f7fafc', fontWeight: '500', textAlign: 'right', maxWidth: '60%' }}>
-                        {value || <span style={{ color: '#4a5568', fontStyle: 'italic' }}>Non renseigné</span>}
+                        {value || <span style={{ color: '#4a5568', fontStyle: 'italic' }}>{t('common.notProvided')}</span>}
                       </span>
                     </div>
                   ))}
                   <div style={{ marginTop: 'auto', paddingTop: '1rem' }}>
                     <div style={{ background: 'rgba(56, 178, 172, 0.1)', border: '1px dashed #38b2ac', padding: '1rem', borderRadius: '8px', color: '#81e6d9', fontSize: '0.85rem', textAlign: 'center' }}>
-                      <strong>Sécurité :</strong> Votre mot de passe est crypté et protégé. Vous pouvez le modifier via le bouton "Modifier".
+                      <strong>{t('admin.modal.securityHint').split(':')[0]} :</strong> {t('admin.modal.securityHint').split(':')[1]}
                     </div>
                   </div>
                 </div>
@@ -421,36 +423,36 @@ export default function AgentPage() {
         </>
       ) : (
         <div style={{ padding: '1.5rem' }}>
-          <div style={{ background: '#f7fafc', borderRadius: '16px', padding: '2rem', boxShadow: '0 4px 6px rgba(0, 0, 0, 0.05)', border: '1px solid #e2e8f0' }}>
+          <div style={{ background: 'var(--bg-card)', borderRadius: '16px', padding: '2rem', boxShadow: 'var(--shadow-md)', border: '1px solid var(--border)' }}>
             <div style={{ marginBottom: '2rem' }}>
-              <h2 style={{ margin: 0, color: '#1a202c', fontSize: '1.5rem', fontWeight: '700' }}>Modifier mon agence</h2>
-              <p style={{ margin: '0.5rem 0 0', color: '#718096', fontSize: '0.95rem' }}>Mettre à jour les informations de l'agence et de contact</p>
+              <h2 style={{ margin: 0, color: 'var(--text-primary)', fontSize: '1.5rem', fontWeight: '700' }}>{t('admin.modal.editAgency')}</h2>
+              <p style={{ margin: '0.5rem 0 0', color: 'var(--text-secondary)', fontSize: '0.95rem' }}>{t('profile.modal.subtitle')}</p>
             </div>
 
             <form className="admin-modal-form-grid" onSubmit={handleSaveAgence}>
-              <label style={{ color: '#2d3748', fontWeight: '600' }}>Nom de l'agence *
-                <input name="nomAgence" type="text" value={agenceForm.nomAgence} onChange={e => setAgenceForm(p => ({ ...p, nomAgence: e.target.value }))} style={{ background: 'white', color: '#1a202c', border: '1px solid #cbd5e0' }} required />
+              <label style={{ color: 'var(--text-primary)', fontWeight: '600' }}>{t('admin.fields.agency')} *
+                <input name="nomAgence" type="text" value={agenceForm.nomAgence} onChange={e => setAgenceForm(p => ({ ...p, nomAgence: e.target.value }))} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)', border: '1px solid var(--border)' }} required />
               </label>
-              <label style={{ color: '#2d3748', fontWeight: '600' }}>Ville
-                <input name="ville" type="text" value={agenceForm.ville} onChange={e => setAgenceForm(p => ({ ...p, ville: e.target.value }))} style={{ background: 'white', color: '#1a202c', border: '1px solid #cbd5e0' }} />
+              <label style={{ color: 'var(--text-primary)', fontWeight: '600' }}>{t('admin.fields.city')}
+                <input name="ville" type="text" value={agenceForm.ville} onChange={e => setAgenceForm(p => ({ ...p, ville: e.target.value }))} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)', border: '1px solid var(--border)' }} />
               </label>
-              <label style={{ color: '#2d3748', fontWeight: '600', gridColumn: '1 / -1' }}>Adresse
-                <input name="adresse" type="text" value={agenceForm.adresse} onChange={e => setAgenceForm(p => ({ ...p, adresse: e.target.value }))} style={{ background: 'white', color: '#1a202c', border: '1px solid #cbd5e0' }} />
+              <label style={{ color: 'var(--text-primary)', fontWeight: '600', gridColumn: '1 / -1' }}>Adresse
+                <input name="adresse" type="text" value={agenceForm.adresse} onChange={e => setAgenceForm(p => ({ ...p, adresse: e.target.value }))} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)', border: '1px solid var(--border)' }} />
               </label>
-              <label style={{ color: '#2d3748', fontWeight: '600' }}>Téléphone
-                <input name="telephone" type="text" value={agenceForm.telephone} onChange={e => setAgenceForm(p => ({ ...p, telephone: e.target.value }))} style={{ background: 'white', color: '#1a202c', border: '1px solid #cbd5e0' }} inputMode="tel" />
+              <label style={{ color: 'var(--text-primary)', fontWeight: '600' }}>Téléphone
+                <input name="telephone" type="text" value={agenceForm.telephone} onChange={e => setAgenceForm(p => ({ ...p, telephone: e.target.value }))} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)', border: '1px solid var(--border)' }} inputMode="tel" />
               </label>
-              <label style={{ color: '#2d3748', fontWeight: '600' }}>Horaires
-                <input name="horaires" type="text" value={agenceForm.horaires} onChange={e => setAgenceForm(p => ({ ...p, horaires: e.target.value }))} style={{ background: 'white', color: '#1a202c', border: '1px solid #cbd5e0' }} />
+              <label style={{ color: 'var(--text-primary)', fontWeight: '600' }}>Horaires
+                <input name="horaires" type="text" value={agenceForm.horaires} onChange={e => setAgenceForm(p => ({ ...p, horaires: e.target.value }))} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)', border: '1px solid var(--border)' }} />
               </label>
-              <label style={{ color: '#2d3748', fontWeight: '600' }}>Nom de l'agent
-                <input name="sotadmin" type="text" value={agenceForm.sotadmin} onChange={e => setAgenceForm(p => ({ ...p, sotadmin: e.target.value }))} style={{ background: 'white', color: '#1a202c', border: '1px solid #cbd5e0' }} />
+              <label style={{ color: 'var(--text-primary)', fontWeight: '600' }}>Nom de l'agent
+                <input name="sotadmin" type="text" value={agenceForm.sotadmin} onChange={e => setAgenceForm(p => ({ ...p, sotadmin: e.target.value }))} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)', border: '1px solid var(--border)' }} />
               </label>
-              <label style={{ color: '#2d3748', fontWeight: '600' }}>Email de l'agent
-                <input name="emailSotadmin" type="email" value={agenceForm.emailSotadmin} onChange={e => setAgenceForm(p => ({ ...p, emailSotadmin: e.target.value }))} style={{ background: 'white', color: '#1a202c', border: '1px solid #cbd5e0' }} />
+              <label style={{ color: 'var(--text-primary)', fontWeight: '600' }}>Email de l'agent
+                <input name="emailSotadmin" type="email" value={agenceForm.emailSotadmin} onChange={e => setAgenceForm(p => ({ ...p, emailSotadmin: e.target.value }))} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)', border: '1px solid var(--border)' }} />
               </label>
-              <label style={{ color: '#2d3748', fontWeight: '600', gridColumn: '1 / -1' }}>Nouveau mot de passe
-                <input name="password" type="password" value={agenceForm.password} placeholder="Laisser vide si inchangé" onChange={e => setAgenceForm(p => ({ ...p, password: e.target.value }))} style={{ background: 'white', color: '#1a202c', border: '1px solid #cbd5e0' }} />
+              <label style={{ color: 'var(--text-primary)', fontWeight: '600', gridColumn: '1 / -1' }}>{t('auth.login.password')}
+                <input name="password" type="password" value={agenceForm.password} placeholder={t('profile.modal.passwordHint')} onChange={e => setAgenceForm(p => ({ ...p, password: e.target.value }))} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)', border: '1px solid var(--border)' }} />
               </label>
 
               <div className="admin-modal-actions" style={{ gridColumn: '1 / -1', marginTop: '1rem', display: 'flex', gap: '1rem' }}>
@@ -459,13 +461,13 @@ export default function AgentPage() {
                   onMouseOver={(e) => e.target.style.background = '#e2e8f0'}
                   onMouseOut={(e) => e.target.style.background = '#f1f5f9'}
                   onClick={() => { setIsEditingAgence(false); setError(''); setSuccess('') }}>
-                  Annuler
+                  {t('common.cancel')}
                 </button>
                 <button type="submit" disabled={isSaving}
                   style={{ flex: 1, padding: '0.8rem', borderRadius: '12px', border: 'none', background: '#8b5cf6', color: 'white', fontWeight: '700', cursor: 'pointer', transition: 'background 0.2s' }}
                   onMouseOver={(e) => e.target.style.background = '#7c3aed'}
                   onMouseOut={(e) => e.target.style.background = '#8b5cf6'}>
-                  {isSaving ? 'Sauvegarde...' : 'Enregistrer'}
+                  {isSaving ? t('common.saving') : t('common.save')}
                 </button>
               </div>
             </form>
@@ -481,7 +483,7 @@ export default function AgentPage() {
         <h2>Mes contrats</h2>
         <div className="admin-table-toolbar-right">
           <button type="button" className="admin-add-btn" onClick={() => { resetContratForm(); setIsContratModalOpen(true) }}>
-            + Ajouter
+            + {t('admin.table.add')}
           </button>
           <input type="text" className="admin-table-search" placeholder="Rechercher..." value={contratSearch}
             onChange={e => setContratSearch(e.target.value)} />
@@ -492,7 +494,14 @@ export default function AgentPage() {
         <table className="admin-data-table">
           <thead>
             <tr>
-              <th>CONTRAT</th><th>CIN</th><th>TYPE</th><th>STATUT</th><th>DÉBUT</th><th>FIN</th><th>FICHIER DE CONTRAT</th><th>ACTIONS</th>
+              <th>{t('admin.fields.number').toUpperCase()}</th>
+              <th>{t('admin.fields.cin').toUpperCase()}</th>
+              <th>{t('admin.fields.type').toUpperCase()}</th>
+              <th>{t('admin.fields.status').toUpperCase()}</th>
+              <th>{t('admin.fields.startDate').toUpperCase()}</th>
+              <th>{t('admin.fields.endDate').toUpperCase()}</th>
+              <th>{t('admin.fields.file').toUpperCase()}</th>
+              <th>{t('admin.table.actions').toUpperCase()}</th>
             </tr>
           </thead>
           <tbody>
@@ -520,9 +529,9 @@ export default function AgentPage() {
                 <td>
                   <div className="admin-table-actions">
                     <button type="button" className="admin-action-btn admin-action-edit"
-                      onClick={() => { handleEditContrat(c); setIsContratModalOpen(true) }}>Modifier</button>
+                      onClick={() => { handleEditContrat(c); setIsContratModalOpen(true) }}>{t('common.edit')}</button>
                     <button type="button" className="admin-action-btn admin-action-delete"
-                      onClick={() => setContratToDelete(c)}>Supprimer</button>
+                      onClick={() => setContratToDelete(c)}>{t('admin.table.delete')}</button>
                   </div>
                 </td>
               </tr>
@@ -575,9 +584,9 @@ export default function AgentPage() {
               </label>
               {/* nomAgence auto-filled from agence */}
               <div className="admin-modal-actions">
-                <button type="button" className="admin-modal-btn admin-modal-btn-neutral" onClick={() => setIsContratModalOpen(false)}>Annuler</button>
+                <button type="button" className="admin-modal-btn admin-modal-btn-neutral" onClick={() => setIsContratModalOpen(false)}>{t('common.cancel')}</button>
                 <button type="submit" className={`admin-modal-btn ${editingContratId ? 'admin-modal-btn-primary' : 'admin-modal-btn-success'}`}>
-                  {editingContratId ? 'Enregistrer' : 'Ajouter'}
+                  {editingContratId ? t('common.save') : t('admin.table.add')}
                 </button>
               </div>
             </form>
@@ -596,7 +605,7 @@ export default function AgentPage() {
             <div className="admin-modal-body">
               <p className="admin-modal-warning">Cette action est irréversible.</p>
               <div className="admin-modal-actions">
-                <button type="button" className="admin-modal-btn admin-modal-btn-neutral" onClick={() => setContratToDelete(null)}>Annuler</button>
+                <button type="button" className="admin-modal-btn admin-modal-btn-neutral" onClick={() => setContratToDelete(null)}>{t('common.cancel')}</button>
                 <button type="button" className="admin-modal-btn admin-modal-btn-danger"
                   onClick={async () => { const ok = await handleDeleteContrat(contratToDelete.id); if (ok) setContratToDelete(null) }}>
                   Supprimer définitivement
@@ -612,7 +621,7 @@ export default function AgentPage() {
   const renderUtilisateursSection = () => (
     <section className="section admin-block">
       <div className="admin-table-toolbar">
-        <h2>Mes clients (Utilisateurs)</h2>
+        <h2>{t('admin.sidebar.myClients')}</h2>
         <div className="admin-table-toolbar-right">
           <input type="text" className="admin-table-search" placeholder="Rechercher..." value={userSearch}
             onChange={e => setUserSearch(e.target.value)} />
@@ -623,7 +632,11 @@ export default function AgentPage() {
         <table className="admin-data-table">
           <thead>
             <tr>
-              <th>UTILISATEUR</th><th>CONTACT</th><th>CIN</th><th>STATUT</th><th>ACTIONS</th>
+              <th>{t('admin.fields.username').toUpperCase()}</th>
+              <th>{t('admin.fields.phone').toUpperCase()}</th>
+              <th>{t('admin.fields.cin').toUpperCase()}</th>
+              <th>{t('admin.fields.status').toUpperCase()}</th>
+              <th>{t('admin.table.actions').toUpperCase()}</th>
             </tr>
           </thead>
           <tbody>
@@ -659,15 +672,15 @@ export default function AgentPage() {
           <div className="admin-modal-card" onClick={e => e.stopPropagation()} style={{ background: 'white', borderRadius: '16px', overflow: 'hidden', width: '100%', maxWidth: '600px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)' }}>
             <div style={{ background: '#e9e3ff', padding: '1.5rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
-                <h3 style={{ margin: 0, color: '#1a202c', fontSize: '1.4rem', fontWeight: '800' }}>Modifier le profil</h3>
-                <p style={{ margin: '0.2rem 0 0', color: '#4a5568', fontSize: '0.9rem', fontWeight: '500' }}>@{userForm.nom || 'utilisateur'}</p>
+                <h3 style={{ margin: 0, color: '#1a202c', fontSize: '1.4rem', fontWeight: '800' }}>{t('admin.modal.editProfile')}</h3>
+                <p style={{ margin: '0.2rem 0 0', color: '#4a5568', fontSize: '0.9rem', fontWeight: '500' }}>@{userForm.nom || 'assuré'}</p>
               </div>
               <button type="button" onClick={() => setIsUserModalOpen(false)} style={{ background: 'white', color: '#e53e3e', border: 'none', borderRadius: '8px', width: '30px', height: '30px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>X</button>
             </div>
             <form className="admin-modal-form-grid" style={{ padding: '2rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.2rem' }}
               onSubmit={async e => { const ok = await handleSubmitUser(e); if (ok) setIsUserModalOpen(false) }}>
 
-              <label style={{ color: '#2d3748', fontSize: '0.85rem', fontWeight: '700' }}>Nom d'utilisateur
+              <label style={{ color: '#2d3748', fontSize: '0.85rem', fontWeight: '700' }}>Nom de l'assuré
                 <input name="nom" value={userForm.nom} onChange={e => setUserForm(p => ({ ...p, nom: e.target.value }))} required style={{ marginTop: '0.4rem', width: '100%', padding: '0.7rem', border: '1px solid #e2e8f0', borderRadius: '8px', color: '#1a202c' }} />
               </label>
 
@@ -675,8 +688,8 @@ export default function AgentPage() {
                 <input name="email" type="email" value={userForm.email} onChange={e => setUserForm(p => ({ ...p, email: e.target.value }))} required style={{ marginTop: '0.4rem', width: '100%', padding: '0.7rem', border: '1px solid #e2e8f0', borderRadius: '8px', color: '#1a202c' }} />
               </label>
 
-              <label style={{ color: '#2d3748', fontSize: '0.85rem', fontWeight: '700' }}>Nouveau mot de passe
-                <input name="password" type="password" value={userForm.password} onChange={e => setUserForm(p => ({ ...p, password: e.target.value }))} placeholder="Laisser vide pour ne pas changer" style={{ marginTop: '0.4rem', width: '100%', padding: '0.7rem', border: '1px solid #e2e8f0', borderRadius: '8px', color: '#1a202c' }} />
+              <label style={{ color: '#2d3748', fontSize: '0.85rem', fontWeight: '700' }}>{t('auth.login.password')}
+                <input name="password" type="password" value={userForm.password} onChange={e => setUserForm(p => ({ ...p, password: e.target.value }))} placeholder={t('profile.modal.passwordHint')} style={{ marginTop: '0.4rem', width: '100%', padding: '0.7rem', border: '1px solid #e2e8f0', borderRadius: '8px', color: '#1a202c' }} />
               </label>
 
               <label style={{ color: '#2d3748', fontSize: '0.85rem', fontWeight: '700' }}>Téléphone
@@ -698,12 +711,12 @@ export default function AgentPage() {
                 <button type="button" onClick={() => setIsUserModalOpen(false)} style={{ flex: 1, padding: '0.8rem', borderRadius: '12px', border: 'none', background: '#f8fafc', color: '#334155', fontWeight: '800', cursor: 'pointer', transition: 'background 0.2s' }}
                   onMouseOver={(e) => e.target.style.background = '#f1f5f9'}
                   onMouseOut={(e) => e.target.style.background = '#f8fafc'}>
-                  Annuler
+                  {t('common.cancel')}
                 </button>
                 <button type="submit" style={{ flex: 1, padding: '0.8rem', borderRadius: '12px', border: 'none', background: '#7c3aed', color: 'white', fontWeight: '800', cursor: 'pointer', transition: 'background 0.2s', boxShadow: '0 4px 14px 0 rgba(124, 58, 237, 0.39)' }}
                   onMouseOver={(e) => e.target.style.background = '#6d28d9'}
                   onMouseOut={(e) => e.target.style.background = '#7c3aed'}>
-                  Enregistrer
+                  {t('common.save')}
                 </button>
               </div>
             </form>
@@ -720,9 +733,9 @@ export default function AgentPage() {
               <button type="button" className="admin-modal-close" onClick={() => setUserToDelete(null)}>X</button>
             </div>
             <div className="admin-modal-body">
-              <p className="admin-modal-warning">Cette action est irréversible et supprimera le compte utilisateur de manière définitive.</p>
+              <p className="admin-modal-warning">Cette action est irréversible et supprimera le compte assuré de manière définitive.</p>
               <div className="admin-modal-actions">
-                <button type="button" className="admin-modal-btn admin-modal-btn-neutral" onClick={() => setUserToDelete(null)}>Annuler</button>
+                <button type="button" className="admin-modal-btn admin-modal-btn-neutral" onClick={() => setUserToDelete(null)}>{t('common.cancel')}</button>
                 <button type="button" className="admin-modal-btn admin-modal-btn-danger"
                   onClick={async () => { const ok = await handleDeleteUser(userToDelete.id); if (ok) setUserToDelete(null) }}>
                   Supprimer définitivement
@@ -742,11 +755,9 @@ export default function AgentPage() {
         <div className="admin-sidebar-header">
           <div className="admin-sidebar-logo">
             <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-              <circle cx="20" cy="20" r="18" fill="#86dfdf" opacity="0.15" />
-              <path d="M12 20s4-4 8-4 8 4 8 4-4 4-8 4-8-4-8-4z" stroke="#00cccc" strokeWidth="2" strokeLinecap="round" />
               <circle cx="20" cy="20" r="2.5" fill="#00cccc" />
             </svg>
-            <span>Espace Agent</span>
+            <span>{t('admin.header.agentTitle')}</span>
           </div>
         </div>
 
@@ -772,7 +783,7 @@ export default function AgentPage() {
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4a7 7 0 10-14 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span>Déconnexion</span>
+            <span>{t('common.logout')}</span>
           </button>
         </div>
       </aside>
@@ -782,14 +793,52 @@ export default function AgentPage() {
         <header className="admin-header">
           <div className="admin-header-left">
             <h1 className="admin-header-title">
-              {activeSection === 'agence' ? 'Mon agence' :
-                activeSection === 'contrats' ? 'Gestion des contrats' :
-                  activeSection === 'utilisateurs' ? 'Mes clients' :
-                    activeSection === 'messages_utilisateurs' ? 'Messagerie Utilisateurs' :
-                      'Messagerie Admin'}
+              {activeSection === 'agence' ? t('admin.sidebar.myAgency') :
+                activeSection === 'contrats' ? t('admin.sidebar.contracts') :
+                  activeSection === 'utilisateurs' ? t('admin.sidebar.myClients') :
+                    activeSection === 'messages_utilisateurs' ? t('admin.sidebar.userMessages') :
+                      t('admin.sidebar.adminMessages')}
             </h1>
           </div>
           <div className="admin-header-right">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              aria-label="Toggle theme"
+              style={{
+                background: 'none',
+                border: '1px solid var(--border)',
+                borderRadius: '8px',
+                padding: '6px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                color: 'var(--text-primary)',
+                transition: 'all 0.2s',
+                marginRight: '1rem'
+              }}
+            >
+              {theme === 'light' ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '20px', height: '20px' }}>
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '20px', height: '20px' }}>
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="3" y2="12" />
+                  <line x1="21" y1="12" x2="23" y2="12" />
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                  <line x1="18.36" y1="4.22" x2="19.78" y2="5.64" />
+                </svg>
+              )}
+            </button>
             <button type="button" className="admin-avatar-btn">
               <span className="admin-avatar-badge">{agentName.slice(0, 2).toUpperCase()}</span>
             </button>

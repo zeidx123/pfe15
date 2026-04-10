@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { validatePhoneNumberOrEmpty } from '../utils/phoneNumberValidator'
 
 const createProfileForm = (profile) => ({
@@ -119,6 +120,7 @@ const getAvatarColor = (seed) => {
 const getContractStatusClass = (status) => (status === 'ACTIF' ? 'history-status-open' : 'history-status-closed')
 
 export default function ProfilePage() {
+  const { t, i18n } = useTranslation()
   const [profile, setProfile] = useState(null)
   const [profileForm, setProfileForm] = useState(createProfileForm())
   const [isLoading, setIsLoading] = useState(true)
@@ -155,7 +157,7 @@ export default function ProfilePage() {
     })
 
     if (!response.ok) {
-      throw new Error('Impossible de charger les informations du profil.')
+      throw new Error(t('profile.feedback.error'))
     }
 
     const data = await response.json()
@@ -167,7 +169,7 @@ export default function ProfilePage() {
     const token = localStorage.getItem('token')
 
     if (!token) {
-      setError('Vous devez vous connecter pour voir votre profil.')
+      setError(t('auth.login.subtitle'))
       setIsLoading(false)
       return
     }
@@ -249,9 +251,9 @@ export default function ProfilePage() {
         return
       }
 
-      setAccountSuccess('Profil mis a jour avec succes.')
+      setAccountSuccess(t('profile.feedback.success'))
     } catch (submitError) {
-      setAccountError(submitError.message || 'Erreur lors de la mise a jour du profil.')
+      setAccountError(submitError.message || t('profile.feedback.error'))
     } finally {
       setIsSavingProfile(false)
     }
@@ -285,9 +287,9 @@ export default function ProfilePage() {
   const nombreContrats = profile?.nombreContrats ?? contrats.length
   const isVerified = String(profile?.statutCompte || '').toUpperCase() === 'VERIFIE'
   const roleRaw = String(profile?.role || 'UTILISATEUR').replace('ROLE_', '').toUpperCase()
-  const roleLabel = roleRaw === 'ADMIN' ? 'Administrateur' : 'Utilisateur'
-  const telephoneLabel = String(profile?.telephone || '').trim() || 'Non renseigne'
-  const cinLabel = String(profile?.cin || '').trim() || 'Non renseigne'
+  const roleLabel = roleRaw === 'ADMIN' ? t('common.admin') : t('common.user')
+  const telephoneLabel = String(profile?.telephone || '').trim() || t('common.notProvided')
+  const cinLabel = String(profile?.cin || '').trim() || t('common.notProvided')
 
   const profileUsername = useMemo(() => {
     const source = String(profile?.nom || profile?.email || 'utilisateur').trim()
@@ -325,17 +327,17 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="profile-modern-identity">
-                  <h1>{profile?.nom || 'Mon profil'}</h1>
+                  <h1>{profile?.nom || t('profile.title')}</h1>
                   <p>{profile?.email || '-'}</p>
                   <div className="profile-modern-chip-row">
                     <span className="profile-modern-chip">{roleLabel}</span>
                     <span className="profile-modern-chip">{memberSinceLabel}</span>
-                    <span className="profile-modern-chip is-green">{isVerified ? 'Verifie' : 'Non verifie'}</span>
+                    <span className="profile-modern-chip is-green">{isVerified ? t('profile.verified') : t('profile.notVerified')}</span>
                   </div>
                 </div>
 
                 <div className="profile-modern-actions">
-                  <button type="button" className="nav-btn primary-btn" onClick={handleOpenEditModal}>Modifier le profil</button>
+                  <button type="button" className="nav-btn primary-btn" onClick={handleOpenEditModal}>{t('profile.edit')}</button>
                 </div>
               </div>
             </article>
@@ -345,79 +347,79 @@ export default function ProfilePage() {
 
             <section className="profile-modern-stats">
               <article className="profile-modern-stat-card">
-                <p className="profile-modern-stat-label">Membre depuis</p>
+                <p className="profile-modern-stat-label">{t('profile.memberSince')}</p>
                 <strong>{memberSinceLabel}</strong>
               </article>
               <article className="profile-modern-stat-card">
-                <p className="profile-modern-stat-label">Role</p>
+                <p className="profile-modern-stat-label">{t('profile.role')}</p>
                 <strong>{roleLabel}</strong>
               </article>
               <article className="profile-modern-stat-card">
-                <p className="profile-modern-stat-label">Statut</p>
-                <strong>{isVerified ? 'Verifie' : 'Non verifie'}</strong>
+                <p className="profile-modern-stat-label">{t('profile.status')}</p>
+                <strong>{isVerified ? t('profile.verified') : t('profile.notVerified')}</strong>
               </article>
             </section>
 
             <section className="profile-modern-panels">
               <article className="profile-modern-panel">
                 <header className="profile-modern-panel-head">
-                  <h2>Informations personnelles</h2>
+                  <h2>{t('profile.personalInfo')}</h2>
                 </header>
 
                 <div className="profile-mini-grid">
                   <article className="profile-mini-card">
-                    <p>Nom d'utilisateur</p>
+                    <p>{t('profile.username')}</p>
                     <strong>{profileUsername}</strong>
                   </article>
                   <article className="profile-mini-card">
-                    <p>Adresse email</p>
+                    <p>{t('profile.email')}</p>
                     <strong>{profile?.email || '-'}</strong>
                   </article>
                   <article className="profile-mini-card">
-                    <p>Telephone</p>
+                    <p>{t('profile.phone')}</p>
                     <strong>{telephoneLabel}</strong>
                   </article>
                   <article className="profile-mini-card">
-                    <p>CIN</p>
+                    <p>{t('profile.cin')}</p>
                     <strong>{cinLabel}</strong>
                   </article>
                   <article className="profile-mini-card">
-                    <p>Role</p>
+                    <p>{t('profile.role')}</p>
                     <strong>{roleLabel}</strong>
                   </article>
                   <article className="profile-mini-card profile-mini-card-wide">
-                    <p>Statut du compte</p>
-                    <strong>{isVerified ? 'Verifie' : 'Non verifie'}</strong>
+                    <p>{t('profile.accountStatus')}</p>
+                    <strong>{isVerified ? t('profile.verified') : t('profile.notVerified')}</strong>
                   </article>
                 </div>
               </article>
 
               <article className="profile-modern-panel">
                 <header className="profile-modern-panel-head profile-modern-panel-head-split">
-                  <h2>Mes contrats</h2>
+                  <h2>{t('profile.contracts.title')}</h2>
                   <span className="profile-modern-message-count">{nombreContrats}</span>
                 </header>
 
                 <div className="profile-contract-list profile-contract-list-compact">
-                  {contrats.length === 0 ? <p className="auth-switch">Aucun contrat trouve.</p> : null}
+                  {contrats.length === 0 ? <p className="auth-switch">{t('profile.contracts.none')}</p> : null}
                   {contrats.slice(0, 4).map((contrat, index) => (
                     <article
                       key={`${contrat.numeroContrat || 'contrat'}-${index}`}
                       className="profile-contract-item"
                     >
-                      <p className="history-label">Agence</p>
+                      <p className="history-label">{t('profile.contracts.agency')}</p>
                       <p className="history-value">{contrat.nomAgence || '-'}</p>
-                      <p className="history-label">Numero</p>
+                      <p className="history-label">{t('profile.contracts.number')}</p>
                       <p className="history-value">{contrat.numeroContrat || '-'}</p>
-                      <p className="history-label">Date fin</p>
+                      <p className="history-label">{t('profile.contracts.endDate')}</p>
                       <p className="history-value">{formatDate(contrat.dateFinContrat)}</p>
-                      <p className="history-label">Statut</p>
+                      <p className="history-label">{t('profile.contracts.status')}</p>
                       <span className={`history-status ${getContractStatusClass(contrat.statut)}`}>
-                        {contrat.statut || 'INCONNU'}
+                        {contrat.statut || t('common.unknown')}
                       </span>
-                      <p className="history-label">Type</p>
+                      <p className="history-label">{t('profile.contracts.type')}</p>
                       <p className="history-value">{contrat.typeContrat || '-'}</p>
-                      <p className="history-label">Fichier de contrat</p>
+                      <p className="history-label">{t('profile.contracts.file')}</p>
                       <div className="history-value">
                         {contrat.fichier ? (
                           <button
@@ -426,7 +428,7 @@ export default function ProfilePage() {
                             className="nav-btn primary-btn"
                             style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem', marginTop: '0.2rem', display: 'inline-block' }}
                           >
-                            Télécharger
+                            {t('profile.contracts.download')}
                           </button>
                         ) : '-'}
                       </div>
@@ -438,9 +440,9 @@ export default function ProfilePage() {
 
             <section className="profile-history-section profile-modern-history">
               <div className="profile-history-head">
-                <h2>Historique des sinistres</h2>
+                <h2>{t('profile.claims.title')}</h2>
                 <Link to="/ma-voiture" className="nav-btn secondary-btn">
-                  Déclarer un sinistre
+                  {t('profile.claims.declare')}
                 </Link>
               </div>
 
@@ -448,24 +450,24 @@ export default function ProfilePage() {
                 {historiqueSinistres.map((sinistre) => (
                   <article key={sinistre.reference} className="profile-history-item">
                     <div>
-                      <p className="history-label">Reference</p>
+                      <p className="history-label">{t('profile.claims.reference')}</p>
                       <p className="history-value">{sinistre.reference}</p>
                     </div>
                     <div>
-                      <p className="history-label">Date</p>
+                      <p className="history-label">{t('profile.claims.date')}</p>
                       <p className="history-value">{sinistre.date}</p>
                     </div>
                     <div>
-                      <p className="history-label">Type</p>
+                      <p className="history-label">{t('profile.claims.type')}</p>
                       <p className="history-value">{sinistre.type}</p>
                     </div>
                     <div>
-                      <p className="history-label">Statut</p>
+                      <p className="history-label">{t('profile.claims.status')}</p>
                       <span
                         className={`history-status ${sinistre.statut === 'Clôturé' ? 'history-status-closed' : 'history-status-open'
                           }`}
                       >
-                        {sinistre.statut}
+                        {sinistre.statut === 'Clôturé' ? t('profile.claims.closed') : t('profile.claims.ongoing')}
                       </span>
                     </div>
                   </article>
@@ -473,7 +475,7 @@ export default function ProfilePage() {
               </div>
 
               <p className="auth-switch">
-                Retour à <Link to="/">l’accueil</Link>
+                {t('profile.backHome')} <Link to="/">{t('nav.home')}</Link>
               </p>
             </section>
           </>
@@ -485,48 +487,48 @@ export default function ProfilePage() {
           <div className="admin-modal-card admin-modal-card-violet profile-edit-modal-card" onClick={(event) => event.stopPropagation()}>
             <div className="admin-modal-header">
               <div>
-                <h3>Modifier mon compte</h3>
-                <p>Mettez a jour vos informations personnelles.</p>
+                <h3>{t('profile.modal.title')}</h3>
+                <p>{t('profile.modal.subtitle')}</p>
               </div>
               <button type="button" className="admin-modal-close" onClick={() => setIsEditModalOpen(false)}>X</button>
             </div>
 
             <form className="admin-modal-body admin-modal-form-grid" onSubmit={handleSubmitProfile}>
               <label>
-                Nom
+                {t('auth.register.nom')}
                 <input name="nom" value={profileForm.nom} onChange={handleProfileChange} required />
               </label>
               <label>
-                Email
+                {t('auth.register.email')}
                 <input name="email" type="email" value={profileForm.email} onChange={handleProfileChange} required />
               </label>
               <label>
-                Nouveau mot de passe
+                {t('profile.modal.newPassword')}
                 <input
                   name="password"
                   type="password"
                   value={profileForm.password}
                   onChange={handleProfileChange}
-                  placeholder="Laisser vide pour ne pas changer"
+                  placeholder={t('profile.modal.passwordHint')}
                 />
               </label>
               <label>
-                Telephone
+                {t('profile.phone')}
                 <input name="telephone" value={profileForm.telephone} onChange={handleProfileChange} inputMode="tel" />
               </label>
               <label>
-                CIN
-                <input name="cin" value={profileForm.cin} readOnly style={{ backgroundColor: '#f5f7fa', cursor: 'not-allowed' }} />
+                {t('profile.cin')}
+                <input name="cin" value={profileForm.cin} readOnly style={{ backgroundColor: 'var(--bg-primary)', cursor: 'not-allowed', color: 'var(--text-secondary)' }} />
               </label>
 
               {accountError ? <p className="profile-modern-feedback profile-modern-feedback-error profile-modal-feedback">{accountError}</p> : null}
 
               <div className="admin-modal-actions">
                 <button type="button" className="admin-modal-btn admin-modal-btn-neutral" onClick={() => setIsEditModalOpen(false)}>
-                  Annuler
+                  {t('profile.modal.cancel')}
                 </button>
                 <button type="submit" className="admin-modal-btn admin-modal-btn-primary" disabled={isSavingProfile}>
-                  {isSavingProfile ? 'Enregistrement...' : 'Enregistrer'}
+                  {isSavingProfile ? t('profile.modal.saving') : t('profile.modal.save')}
                 </button>
               </div>
             </form>

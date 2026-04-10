@@ -47,6 +47,158 @@
             "error": "Error during registration"
         }
     },
+    "profile": {
+        "title": "My Profile",
+        "edit": "Edit Profile",
+        "memberSince": "Member Since",
+        "role": "Role",
+        "status": "Status",
+        "verified": "Verified",
+        "notVerified": "Not Verified",
+        "personalInfo": "Personal Information",
+        "username": "Username",
+        "email": "Email Address",
+        "phone": "Phone",
+        "cin": "ID Number (CIN)",
+        "accountStatus": "Account Status",
+        "contracts": {
+            "title": "My Contracts",
+            "none": "No contracts found.",
+            "agency": "Agency",
+            "number": "Number",
+            "endDate": "End Date",
+            "status": "Status",
+            "type": "Type",
+            "file": "Contract File",
+            "download": "Download"
+        },
+        "claims": {
+            "title": "Claims History",
+            "declare": "Report a Claim",
+            "reference": "Reference",
+            "date": "Date",
+            "type": "Type",
+            "status": "Status",
+            "closed": "Closed",
+            "ongoing": "In Progress"
+        },
+        "backHome": "Back to Home",
+        "modal": {
+            "title": "Edit My Account",
+            "subtitle": "Update your personal information.",
+            "newPassword": "New Password",
+            "passwordHint": "Leave empty to keep current password",
+            "cancel": "Cancel",
+            "save": "Save Changes",
+            "saving": "Saving..."
+        },
+        "feedback": {
+            "success": "Profile updated successfully.",
+            "error": "Error updating profile.",
+            "required": "Name and email are required.",
+            "emailChange": "Profile updated. Please log in again with your new email address."
+        }
+    },
+    "chat": {
+        "loading": "Loading messaging...",
+        "conversations": "Conversations",
+        "online": "Connected in real-time",
+        "offline": "Offline mode",
+        "noContacts": "No contacts available",
+        "placeholder": "Write your message...",
+        "welcome": "Welcome to your messaging",
+        "selectContact": "Select a contact to start chatting."
+    },
+    "admin": {
+        "sidebar": {
+            "dashboard": "Dashboard",
+            "management": "Management",
+            "consultations": "Consultations",
+            "contracts": "Manage Contracts",
+            "users": "Manage Users",
+            "messages": "Messaging",
+            "publications": "News",
+            "agencies": "Agencies",
+            "documents": "Documents",
+            "contacts": "Contact Messages",
+            "myAgency": "My Agency",
+            "myClients": "My Clients",
+            "userMessages": "Client Messaging",
+            "adminMessages": "Admin Messaging"
+        },
+        "header": {
+            "title": "Administration Space",
+            "agentTitle": "Agent Space"
+        },
+        "dashboard": {
+            "overview": "Overview",
+            "users": "Users",
+            "usersTotal": "Total registered",
+            "contracts": "Contracts managed",
+            "allPeriods": "All periods",
+            "toVerify": "Accounts to verify",
+            "needAttention": "Need attention",
+            "messages": "Messages received",
+            "fromContact": "From contact form",
+            "lastContracts": "Latest contracts",
+            "recentUsers": "Recent users",
+            "contractNoNum": "Contract without number",
+            "active": "Active",
+            "toProcess": "To process",
+            "noRecentContracts": "No recent contracts.",
+            "noRecentUsers": "No recent users.",
+            "verified": "Verified",
+            "messagesCount": "Messages"
+        },
+        "table": {
+            "search": "Search...",
+            "add": "+ Add",
+            "edit": "Edit",
+            "delete": "Delete",
+            "actions": "Actions",
+            "noData": "No items found."
+        },
+        "fields": {
+            "username": "User",
+            "email": "Email",
+            "cin": "CIN",
+            "status": "Status",
+            "role": "Role",
+            "agency": "Agency",
+            "number": "Number",
+            "startDate": "Start",
+            "endDate": "End",
+            "type": "Type",
+            "file": "File",
+            "city": "City",
+            "address": "Address",
+            "phone": "Phone",
+            "title": "Title",
+            "category": "Category",
+            "date": "Date",
+            "featured": "Featured",
+            "docType": "Document type",
+            "fileName": "File name",
+            "uploadDate": "Upload date",
+            "hours": "Business hours",
+            "agent": "Agent",
+            "agentEmail": "Agent Email"
+        },
+        "modal": {
+            "editProfile": "Edit Profile",
+            "newContract": "New Contract",
+            "editContract": "Edit Contract",
+            "editAgency": "Edit My Agency",
+            "deleteConfirm": "Confirm Deletion",
+            "irreversible": "This action is irreversible.",
+            "securityHint": "Security: Your password is encrypted and protected.",
+            "save": "Save",
+            "cancel": "Cancel",
+            "add": "Add",
+            "confirmDeleteUser": "Delete this client?",
+            "confirmDeleteContract": "Delete this contract?"
+        }
+    },
     "footer": {
         "address1": "9 Palestine Street, Business District",
         "address2": "Kheireddine 2060 La Goulette",
@@ -65,7 +217,17 @@
         "loading": "Loading...",
         "error": "An error occurred.",
         "discover": "Discover",
-        "readMore": "Read more"
+        "readMore": "Read more",
+        "admin": "Administrator",
+        "user": "User",
+        "agent": "Agent",
+        "unknown": "UNKNOWN",
+        "notProvided": "Not provided",
+        "logout": "Logout",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving...",
+        "edit": "Edit"
     },
     "home": {
         "hero": {

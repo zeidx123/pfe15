@@ -47,6 +47,158 @@
             "error": "Erreur lors de l'inscription"
         }
     },
+    "profile": {
+        "title": "Mon profil",
+        "edit": "Modifier le profil",
+        "memberSince": "Membre depuis",
+        "role": "Rôle",
+        "status": "Statut",
+        "verified": "Vérifié",
+        "notVerified": "Non vérifié",
+        "personalInfo": "Informations personnelles",
+        "username": "Nom d'utilisateur",
+        "email": "Adresse email",
+        "phone": "Téléphone",
+        "cin": "CIN",
+        "accountStatus": "Statut du compte",
+        "contracts": {
+            "title": "Mes contrats",
+            "none": "Aucun contrat trouvé.",
+            "agency": "Agence",
+            "number": "Numéro",
+            "endDate": "Date fin",
+            "status": "Statut",
+            "type": "Type",
+            "file": "Fichier de contrat",
+            "download": "Télécharger"
+        },
+        "claims": {
+            "title": "Historique des sinistres",
+            "declare": "Déclarer un sinistre",
+            "reference": "Référence",
+            "date": "Date",
+            "type": "Type",
+            "status": "Statut",
+            "closed": "Clôturé",
+            "ongoing": "En cours"
+        },
+        "backHome": "Retour à l’accueil",
+        "modal": {
+            "title": "Modifier mon compte",
+            "subtitle": "Mettez à jour vos informations personnelles.",
+            "newPassword": "Nouveau mot de passe",
+            "passwordHint": "Laisser vide pour ne pas changer",
+            "cancel": "Annuler",
+            "save": "Enregistrer",
+            "saving": "Enregistrement..."
+        },
+        "feedback": {
+            "success": "Profil mis à jour avec succès.",
+            "error": "Erreur lors de la mise à jour du profil.",
+            "required": "Nom et email sont obligatoires.",
+            "emailChange": "Profil mis à jour. Reconnectez-vous avec votre nouvelle adresse email."
+        }
+    },
+    "chat": {
+        "loading": "Chargement de la messagerie...",
+        "conversations": "Conversations",
+        "online": "Connecté en temps réel",
+        "offline": "Mode hors ligne",
+        "noContacts": "Aucun contact disponible",
+        "placeholder": "Écrivez votre message...",
+        "welcome": "Bienvenue dans votre messagerie",
+        "selectContact": "Sélectionnez un contact pour commencer à discuter."
+    },
+    "admin": {
+        "sidebar": {
+            "dashboard": "Tableau de bord",
+            "management": "Gestion",
+            "consultations": "Consultations",
+            "contracts": "Contrats",
+            "users": "Assurés",
+            "messages": "Messagerie",
+            "publications": "Actualités",
+            "agencies": "Agences",
+            "documents": "Documents",
+            "contacts": "Contact Messages",
+            "myAgency": "Mon agence",
+            "myClients": "Mes clients",
+            "userMessages": "Messagerie Clients",
+            "adminMessages": "Messagerie Admin"
+        },
+        "header": {
+            "title": "Espace Administration",
+            "agentTitle": "Espace Agent"
+        },
+        "dashboard": {
+            "overview": "Vue d'ensemble",
+            "users": "Assurés",
+            "usersTotal": "Total enregistrés",
+            "contracts": "Contrats gérés",
+            "allPeriods": "Toutes périodes",
+            "toVerify": "Comptes à vérifier",
+            "needAttention": "Nécessitent une attention",
+            "messages": "Messages reçus",
+            "fromContact": "Depuis le formulaire contact",
+            "lastContracts": "Derniers contrats",
+            "recentUsers": "Assurés récents",
+            "contractNoNum": "Contrat sans numéro",
+            "active": "Actif",
+            "toProcess": "À traiter",
+            "noRecentContracts": "Aucun contrat récent.",
+            "noRecentUsers": "Aucun assuré récent.",
+            "verified": "Vérifiés",
+            "messagesCount": "Messages"
+        },
+        "table": {
+            "search": "Rechercher...",
+            "add": "+ Ajouter",
+            "edit": "Modifier",
+            "delete": "Supprimer",
+            "actions": "Actions",
+            "noData": "Aucun élément trouvé."
+        },
+        "fields": {
+            "username": "Assuré",
+            "email": "Email",
+            "cin": "CIN",
+            "status": "Statut",
+            "role": "Rôle",
+            "agency": "Agence",
+            "number": "Numéro",
+            "startDate": "Début",
+            "endDate": "Fin",
+            "type": "Type",
+            "file": "Fichier",
+            "city": "Ville",
+            "address": "Adresse",
+            "phone": "Téléphone",
+            "title": "Titre",
+            "category": "Catégorie",
+            "date": "Date",
+            "featured": "À la une",
+            "docType": "Type document",
+            "fileName": "Nom du fichier",
+            "uploadDate": "Date d'ajout",
+            "hours": "Horaires",
+            "agent": "Agent",
+            "agentEmail": "Email Agent"
+        },
+        "modal": {
+            "editProfile": "Modifier le profil",
+            "newContract": "Nouveau contrat",
+            "editContract": "Modifier le contrat",
+            "editAgency": "Modifier mon agence",
+            "deleteConfirm": "Confirmer la suppression",
+            "irreversible": "Cette action est irréversible.",
+            "securityHint": "Sécurité : Votre mot de passe est crypté et protégé.",
+            "save": "Enregistrer",
+            "cancel": "Annuler",
+            "add": "Ajouter",
+            "confirmDeleteUser": "Supprimer ce client ?",
+            "confirmDeleteContract": "Supprimer ce contrat ?"
+        }
+    },
     "footer": {
         "address1": "9 rue de Palestine cité des affaires",
         "address2": "Kheireddine 2060 La Goulette",
@@ -65,7 +217,17 @@
         "loading": "Chargement...",
         "error": "Une erreur est survenue.",
         "discover": "Découvrir",
-        "readMore": "Lire la suite"
+        "readMore": "Lire la suite",
+        "admin": "Administrateur",
+        "user": "Assuré",
+        "agent": "Agent",
+        "unknown": "INCONNU",
+        "notProvided": "Non renseigné",
+        "logout": "Déconnexion",
+        "cancel": "Annuler",
+        "save": "Enregistrer",
+        "saving": "Enregistrement...",
+        "edit": "Modifier"
     },
     "home": {
         "hero": {

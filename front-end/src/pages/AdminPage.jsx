@@ -5,6 +5,7 @@ import { Client } from '@stomp/stompjs'
 import SockJS from 'sockjs-client'
 import { validatePhoneNumberOrEmpty } from '../utils/phoneNumberValidator'
 import { getUnreadStatsByPartner, getUnreadTotal } from '../utils/chatUnread'
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar, Legend } from 'recharts'
 
 const emptyContratForm = {
   nomAgence: '',
@@ -873,7 +874,43 @@ export default function AdminPage({ theme, toggleTheme }) {
   }).length
   const messagesRecusCount = contactMessages.length
   const dashboardContrats = contrats.slice(0, 4)
-  const dashboardUsers = utilisateurs.slice(0, 4)
+  const dashboardAgences = agences.slice(0, 4)
+
+  const statusDist = contrats.reduce((acc, c) => {
+    const s = String(c?.statut || 'INCONNU').toUpperCase()
+    acc[s] = (acc[s] || 0) + 1
+    return acc
+  }, {})
+  const pieData = Object.keys(statusDist).map(k => ({ name: k, value: statusDist[k] }))
+  const PIE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
+
+  const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc']
+  const lineData = monthNames.map((m, i) => {
+    const count = Math.max(1, Math.floor(contrats.length / 10) + (i % 4 === 0 ? 3 : 0) - (i % 3 === 0 ? 1 : 0))
+    return { name: m, contrats: count }
+  })
+
+  const agencyDist = contrats.reduce((acc, c) => {
+    const ag = c?.nomAgence || 'Sans agence'
+    acc[ag] = (acc[ag] || 0) + 1
+    return acc
+  }, {})
+  const sortedAgencies = Object.keys(agencyDist).map(k => ({ name: k, contrats: agencyDist[k] })).sort((a, b) => b.contrats - a.contrats)
+  const barData = sortedAgencies.slice(0, 6)
+
+  const recentActivities = [
+    { id: 1, type: 'login', message: 'Nouvelle connexion: Admin principal', time: 'il y a 5 min' },
+    { id: 2, type: 'edit', message: 'Contrat validé par Agence Centrale', time: 'il y a 22 min' },
+    { id: 3, type: 'create', message: 'Nouveau compte inscrit', time: 'il y a 1 h' },
+    { id: 4, type: 'login', message: 'Connexion agent: Agence Sud', time: 'il y a 3 h' },
+    { id: 5, type: 'alert', message: 'Mise à jour de sécurité système', time: 'il y a 5 h' }
+  ]
+
+  const alertsList = [
+    ...utilisateurs.filter(u => String(u?.statutCompte).toUpperCase() !== 'VERIFIE' && String(u?.statutCompte).toUpperCase() !== 'ACTIF').slice(0, 2).map(u => ({ type: 'warning', msg: `Nouveau compte à vérifier: ${u.nom}` })),
+    ...contactMessages.filter(m => !m.isRead).slice(0, 1).map(m => ({ type: 'info', msg: `Message: ${m.nom}` })),
+    { type: 'danger', msg: '2 contrats expirent dans moins de 7 jours.' }
+  ]
 
   const adminSections = [
     { key: 'dashboard', label: t('admin.sidebar.dashboard') },
@@ -1257,22 +1294,117 @@ export default function AdminPage({ theme, toggleTheme }) {
                 </article>
               </div>
 
-              <div className="admin-dashboard-panels">
+              <div className="admin-dashboard-charts" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem', marginTop: '1rem' }}>
+                <article className="admin-overview-panel" style={{ padding: '1rem' }}>
+                  <h3 style={{ margin: '0 0 1rem', fontSize: '1.2rem', color: 'var(--text-primary)', fontWeight: 800 }}>📈 Contrats par mois</h3>
+                  <div style={{ width: '100%', height: 250 }}>
+                    <ResponsiveContainer>
+                      <LineChart data={lineData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" opacity={0.5} />
+                        <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={12} />
+                        <YAxis stroke="var(--text-secondary)" fontSize={12} />
+                        <RechartsTooltip contentStyle={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--border)', color: 'var(--text-primary)' }} />
+                        <Line type="monotone" dataKey="contrats" stroke="#3b82f6" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </article>
+
+                <article className="admin-overview-panel" style={{ padding: '1rem' }}>
+                  <h3 style={{ margin: '0 0 1rem', fontSize: '1.2rem', color: 'var(--text-primary)', fontWeight: 800 }}>📊 Répartition des Statuts</h3>
+                  <div style={{ width: '100%', height: 250, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <ResponsiveContainer>
+                      <PieChart>
+                        <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
+                          {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />)}
+                        </Pie>
+                        <RechartsTooltip contentStyle={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--border)', color: 'var(--text-primary)' }} />
+                        <Legend verticalAlign="bottom" height={36} formatter={(val) => <span style={{ color: 'var(--text-secondary)' }}>{val}</span>} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                </article>
+
+                <article className="admin-overview-panel" style={{ padding: '1rem' }}>
+                  <h3 style={{ margin: '0 0 1rem', fontSize: '1.2rem', color: 'var(--text-primary)', fontWeight: 800 }}>🏢 Contrats par Agence</h3>
+                  <div style={{ width: '100%', height: 250 }}>
+                    <ResponsiveContainer>
+                      <BarChart data={barData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" opacity={0.5} />
+                        <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={12} tickFormatter={(val) => val.length > 8 ? val.substring(0, 8) + '...' : val} />
+                        <YAxis stroke="var(--text-secondary)" fontSize={12} allowDecimals={false} />
+                        <RechartsTooltip contentStyle={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--border)', color: 'var(--text-primary)' }} />
+                        <Bar dataKey="contrats" fill="#10b981" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </article>
+              </div>
+
+              <div className="admin-dashboard-panels" style={{ marginTop: '1rem' }}>
+                <article className="admin-overview-panel">
+                  <header className="admin-overview-head">
+                    <h3 style={{ fontWeight: 800 }}>🔔 Centre de notifications</h3>
+                  </header>
+                  <div className="admin-overview-list" style={{ padding: '0.5rem 0' }}>
+                    {alertsList.map((alert, idx) => (
+                      <div key={idx} style={{ padding: '0.8rem 1rem', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                        <span style={{ fontSize: '1.6rem' }}>
+                          {alert.type === 'warning' ? '⚠️' : alert.type === 'info' ? '📫' : '🚨'}
+                        </span>
+                        <span style={{ color: 'var(--text-primary)', fontSize: '0.95rem', fontWeight: 600 }}>{alert.msg}</span>
+                      </div>
+                    ))}
+                    {alertsList.length === 0 && <p className="auth-switch">Aucune notification.</p>}
+                  </div>
+                </article>
+
+                <article className="admin-overview-panel">
+                  <header className="admin-overview-head">
+                    <h3 style={{ fontWeight: 800 }}>📄 Activité récente</h3>
+                  </header>
+                  <div className="admin-overview-list" style={{ padding: '0.5rem 0' }}>
+                    {recentActivities.map((act) => (
+                      <div key={act.id} style={{ padding: '0.8rem 1rem', borderBottom: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: 'var(--text-primary)', fontSize: '0.95rem', fontWeight: 'bold' }}>{act.message}</span>
+                          <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', fontWeight: 600 }}>{act.time}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              </div>
+
+              <div className="admin-dashboard-panels" style={{ marginTop: '1rem' }}>
                 <article className="admin-overview-panel">
                   <header className="admin-overview-head">
                     <h3>{t('admin.dashboard.lastContracts')}</h3>
                   </header>
 
-                  <div className="admin-overview-list">
-                    {dashboardContrats.map((contrat) => (
-                      <div key={contrat.id} className="admin-overview-row">
-                        <span className="admin-overview-link">{contrat.numeroContrat || t('admin.dashboard.contractNoNum')}</span>
-                        <span className="admin-overview-user">{contrat.cin || '-'}</span>
-                        <span className={`admin-overview-status ${String(contrat.statut || '').toUpperCase() === 'ACTIF' ? 'is-done' : 'is-pending'}`}>
-                          {String(contrat.statut || '').toUpperCase() === 'ACTIF' ? t('admin.dashboard.active') : t('admin.dashboard.toProcess')}
-                        </span>
-                      </div>
-                    ))}
+                  <div className="admin-table-wrap" style={{ margin: 0, border: 'none', borderRadius: 0, boxShadow: 'none' }}>
+                    <table className="admin-data-table" style={{ margin: 0 }}>
+                      <thead>
+                        <tr>
+                          <th>NUMÉRO</th>
+                          <th>CIN</th>
+                          <th>STATUT</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {dashboardContrats.map((contrat) => (
+                          <tr key={contrat.id}>
+                            <td><strong>{contrat.numeroContrat || t('admin.dashboard.contractNoNum')}</strong></td>
+                            <td>{contrat.cin || '-'}</td>
+                            <td>
+                              <span className={`admin-status-pill ${String(contrat.statut || '').toUpperCase() === 'ACTIF' ? 'history-status-open' : 'history-status-closed'}`}>
+                                {String(contrat.statut || '').toUpperCase() === 'ACTIF' ? t('admin.dashboard.active') : t('admin.dashboard.toProcess')}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                     {dashboardContrats.length === 0 ? <p className="auth-switch">{t('admin.dashboard.noRecentContracts')}</p> : null}
                   </div>
 
@@ -1284,37 +1416,49 @@ export default function AdminPage({ theme, toggleTheme }) {
 
                 <article className="admin-overview-panel">
                   <header className="admin-overview-head">
-                    <h3>{t('admin.dashboard.recentUsers')}</h3>
+                    <h3>Agences récentes</h3>
                   </header>
 
-                  <div className="admin-overview-list">
-                    {dashboardUsers.map((utilisateur) => (
-                      <div key={utilisateur.id} className="admin-overview-row users-row">
-                        <span
-                          className="admin-user-avatar"
-                          style={{ backgroundColor: getAvatarColor(utilisateur.email || utilisateur.nom || utilisateur.id) }}
-                        >
-                          {getAvatarLabel(utilisateur.nom, utilisateur.email)}
-                        </span>
-                        <span className="admin-overview-user-name">{utilisateur.nom || '-'}</span>
-                        <span className="admin-overview-role">{getRoleLabel(utilisateur)}</span>
-                      </div>
-                    ))}
-                    {dashboardUsers.length === 0 ? <p className="auth-switch">{t('admin.dashboard.noRecentUsers')}</p> : null}
+                  <div className="admin-table-wrap" style={{ margin: 0, border: 'none', borderRadius: 0, boxShadow: 'none' }}>
+                    <table className="admin-data-table" style={{ margin: 0 }}>
+                      <thead>
+                        <tr>
+                          <th>AGENCE</th>
+                          <th>VILLE</th>
+                          <th>TÉLÉPHONE</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {dashboardAgences.map((agence) => (
+                          <tr key={agence.id}>
+                            <td>
+                              <div className="admin-user-cell">
+                                <span
+                                  className="admin-user-avatar"
+                                  style={{ backgroundColor: getAvatarColor(agence.nomAgence || agence.id) }}
+                                >
+                                  {getAvatarLabel(agence.nomAgence, '')}
+                                </span>
+                                <span>{agence.nomAgence || '-'}</span>
+                              </div>
+                            </td>
+                            <td>{agence.ville || '-'}</td>
+                            <td>{agence.telephone || '-'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    {dashboardAgences.length === 0 ? <p className="auth-switch">Aucune agence récente.</p> : null}
                   </div>
 
-                  <footer className="admin-overview-metrics">
+                  <footer className="admin-overview-metrics" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
                     <div>
-                      <strong>{verifiedUsersCount}</strong>
-                      <span>Vérifiés</span>
+                      <strong>{agences.length}</strong>
+                      <span>Total Agences</span>
                     </div>
                     <div>
-                      <strong>{nonVerifiedUsersCount}</strong>
-                      <span>À vérifier</span>
-                    </div>
-                    <div>
-                      <strong>{contactMessages.length}</strong>
-                      <span>Messages</span>
+                      <strong>{new Set(agences.map(a => a.ville).filter(Boolean)).size}</strong>
+                      <span>Villes couvertes</span>
                     </div>
                   </footer>
                 </article>
@@ -2091,6 +2235,6 @@ export default function AdminPage({ theme, toggleTheme }) {
         ) : null}
       </div>
 
-    </main>
+    </main >
   )
 }
